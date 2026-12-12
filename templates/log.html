@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Log match - RankTrack{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h2>Log a match</h2>
+    <form action="/add" method="post">
+        <div class="form-grid">
+            <label>Date <input type="date" name="date" required></label>
+            <label>Result
+                <select name="result">
+                    <option>Win</option>
+                    <option>Loss</option>
+                </select>
+            </label>
+            <label>Map <input type="text" name="map_name" placeholder="Choose a map" required></label>
+            <label>Agent <input type="text" name="agent" placeholder="Choose an agent" required></label>
+            <label>RR change <input type="text" name="rr_change" placeholder="Enter RR gained or lost" required></label>
+        </div>
+        <div class="actions">
+            <button type="submit" class="primary">Save match</button>
+            <a href="/" class="button">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

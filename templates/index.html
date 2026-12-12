@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - RankTrack{% endblock %}
+
+{% block content %}
+<section class="cards">
+    <div class="card">
+        <div class="label">Rank and RR</div>
+        <div class="value">
+            {% if goal %}{{ goal.current_rank }}, {{ goal.current_rr }} RR{% else %}Set a goal{% endif %}
+        </div>
+    </div>
+    <div class="card">
+        <div class="label">Win rate</div>
+        <div class="value">{{ win_rate }}%</div>
+    </div>
+    <div class="card">
+        <div class="label">Current streak</div>
+        <div class="value">{{ streak }}</div>
+    </div>
+    <div class="card">
+        <div class="label">Goal progress</div>
+        <div class="value">
+            {% if goal %}
+                {% if goal.reached %}Goal reached!{% else %}{{ goal.remaining }} RR to {{ goal.target_rank }}{% endif %}
+            {% else %}
+                No goal yet
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Rating over time</h2>
+    <p class="muted">Matches logged: {{ total }}</p>
+    <div class="chart-box">
+        <canvas id="ratingChart"
+                data-labels='{{ labels|tojson }}'
+                data-totals='{{ totals|tojson }}'></canvas>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Goal</h2>
+    <form action="/goal" method="post">
+        <div class="form-grid">
+            <label>Rank before your first logged match
+                <select name="start_rank">
+                    {% for r in ranks %}<option>{{ r }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>RR
+                <input type="number" name="start_rr" min="0" max="99" value="0" required>
+            </label>
+            <label>Goal rank
+                <select name="target_rank">
+                    {% for r in ranks %}<option>{{ r }}</option>{% endfor %}
+                </select>
+            </label>
+        </div>
+        <button type="submit" class="primary">Save goal</button>
+    </form>
+</section>
+
+<section class="panel" id="stats">
+    <h2>Stats</h2>
+    <div class="two-col">
+        <div>
+            <h3>By agent</h3>
+            <table>
+                <tr><th>Agent</th><th>Games</th><th>Win rate</th><th>Avg RR</th></tr>
+                {% for s in agent_stats %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.games }}</td>
+                    <td>{{ s.win_rate }}%</td>
+                    <td>{{ s.avg_rr }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No matches logged yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        <div>
+            <h3>By map</h3>
+            <table>
+                <tr><th>Map</th><th>Games</th><th>Win rate</th><th>Avg RR</th></tr>
+                {% for s in map_stats %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    <td>{{ s.games }}</td>
+                    <td>{{ s.win_rate }}%</td>
+                    <td>{{ s.avg_rr }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No matches logged yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Match history</h2>
+    <p><a href="/export.csv">Export CSV</a></p>
+    <table>
+        <tr>
+            <th>Date</th><th>Map</th><th>Agent</th><th>Result</th><th>RR</th><th></th>
+        </tr>
+        {% for m in matches %}
+        <tr>
+            <td>{{ m.played_at }}</td>
+            <td>{{ m.map_name }}</td>
+            <td>{{ m.agent }}</td>
+            <td>{{ m.result }}</td>
+            <td>{{ m.rr_change }}</td>
+            <td>
+                <a href="/edit/{{ m.match_id }}">Edit</a>
+                <form action="/delete/{{ m.match_id }}" method="post" class="inline-form"
+                      onsubmit="return confirm('Delete this match?');">
+                    <button type="submit" class="small">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No matches logged yet.</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const canvas = document.getElementById("ratingChart");
+    const labels = JSON.parse(canvas.dataset.labels);
+    const totals = JSON.parse(canvas.dataset.totals);
+
+    new Chart(canvas, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Running RR change",
+                data: totals,
+                borderColor: "#2a7de1",
+                tension: 0.2
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+</script>
+{% endblock %}

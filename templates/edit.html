@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Edit match - RankTrack{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <h2>Edit match</h2>
+    <form action="/edit/{{ match.match_id }}" method="post">
+        <div class="form-grid">
+            <label>Date <input type="date" name="date" value="{{ match.played_at }}" required></label>
+            <label>Result
+                <select name="result">
+                    <option {% if match.result == 'Win' %}selected{% endif %}>Win</option>
+                    <option {% if match.result == 'Loss' %}selected{% endif %}>Loss</option>
+                </select>
+            </label>
+            <label>Map <input type="text" name="map_name" value="{{ match.map_name }}" required></label>
+            <label>Agent <input type="text" name="agent" value="{{ match.agent }}" required></label>
+            <label>RR change <input type="text" name="rr_change" value="{{ match.rr_change }}" required></label>
+        </div>
+        <div class="actions">
+            <button type="submit" class="primary">Save changes</button>
+            <a href="/" class="button">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
